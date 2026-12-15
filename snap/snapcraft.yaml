@@ -171,8 +171,9 @@ parts:
 
     sdrangel:
         plugin: cmake
-        source: https://github.com/f4exb/sdrangel
+        source: https://github.com/gretel/sdrangel.git
         source-type: git
+        source-branch: snap-arm64
         override-pull: |
             craftctl default
             craftctl set version="$(git describe --tags --abbrev=0 | sed 's/v//')"
