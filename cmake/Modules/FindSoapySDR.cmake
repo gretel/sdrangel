@@ -11,6 +11,17 @@ if(NOT SOAPYSDR_FOUND)
 
   pkg_search_module (SOAPYSDR SoapySDR>=0.4.0)
 
+  if (DEFINED SOAPYSDR_DIR)
+    # pkg-config leaves its results in cache variables, which would hide the search
+    # below. A staged .pc file can report the install prefix instead of the staged
+    # path, so an explicit SOAPYSDR_DIR takes precedence over pkg-config.
+    unset (SOAPYSDR_INCLUDE_DIRS CACHE)
+    unset (SOAPYSDR_INCLUDE_DIRS)
+    unset (SOAPYSDR_LINK_LIBRARIES CACHE)
+    unset (SOAPYSDR_LINK_LIBRARIES)
+    set (SOAPYSDR_FOUND FALSE)
+  endif (DEFINED SOAPYSDR_DIR)
+
   if(NOT SOAPYSDR_FOUND OR (DEFINED SOAPYSDR_DIR))
 
     find_path (SOAPYSDR_INCLUDE_DIRS
