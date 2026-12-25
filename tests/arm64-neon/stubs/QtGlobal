@@ -1,0 +1,20 @@
+#ifndef SDRANGEL_STUB_QTGLOBAL_H
+#define SDRANGEL_STUB_QTGLOBAL_H
+
+#include <stdint.h>
+
+typedef int8_t qint8;
+typedef uint8_t quint8;
+typedef int16_t qint16;
+typedef uint16_t quint16;
+typedef int32_t qint32;
+typedef uint32_t quint32;
+typedef int64_t qint64;
+typedef uint64_t quint64;
+typedef uintptr_t quintptr;
+
+#ifndef Q_UNUSED
+#define Q_UNUSED(x) (void)(x)
+#endif
+
+#endif

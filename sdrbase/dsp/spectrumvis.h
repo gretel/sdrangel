@@ -24,6 +24,7 @@
 
 #include <QObject>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QMutex>
 #include <QJsonObject>
 #include <QRecursiveMutex>
@@ -308,12 +309,14 @@ private:
 
     Real m_powFFTMul;                   //!< 1/fftSize^2
 	static const Real m_mult;           //!< 10/log2(10)
+    QElapsedTimer m_fftThrottleTimer;   //!< FFT display/WS rate period gate
 
     MessageQueue m_inputMessageQueue;
     MessageQueue *m_guiMessageQueue;  //!< Input message queue to the GUI
 
 	mutable QRecursiveMutex m_mutex; //!< mutable so a const read, such as the web API ones, can take it
 
+    bool fftPeriodElapsed();
     void performFFT(bool positiveOnly);
     void processFFT(const Complex* fftOut, bool reorder, bool positiveOnly, int fftSize);
     void setRunning(bool running) { m_running = running; }

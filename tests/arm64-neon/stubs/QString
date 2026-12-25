@@ -1,0 +1,18 @@
+#ifndef SDRANGEL_STUB_QSTRING_H
+#define SDRANGEL_STUB_QSTRING_H
+
+class QString
+{
+public:
+    QString() {}
+    QString(const QString&) = default;
+    QString(const char *) {}
+    QString& operator=(const char *) { return *this; }
+    QString& operator=(const QString&) = default;
+};
+
+inline QString operator+(const char *, const QString& rhs) { return rhs; }
+inline QString operator+(const QString& lhs, const char *) { return lhs; }
+inline QString operator+(const QString& lhs, const QString&) { return lhs; }
+
+#endif

@@ -1,0 +1,22 @@
+#ifndef SDRANGEL_STUB_QDEBUG_H
+#define SDRANGEL_STUB_QDEBUG_H
+
+#include <cstdarg>
+
+class QDebug
+{
+public:
+    QDebug() {}
+    template<typename T>
+    QDebug& operator<<(const T&) { return *this; }
+};
+
+inline QDebug qDebug() { return QDebug(); }
+inline QDebug qWarning() { return QDebug(); }
+inline QDebug qCritical() { return QDebug(); }
+
+inline void qDebug(const char *, ...) {}
+inline void qWarning(const char *, ...) {}
+inline void qCritical(const char *, ...) {}
+
+#endif

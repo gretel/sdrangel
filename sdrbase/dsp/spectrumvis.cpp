@@ -137,6 +137,10 @@ void SpectrumVis::feedTriggered(const SampleVector::const_iterator& triggerPoint
 
 void SpectrumVis::feed(const Complex *begin, unsigned int length)
 {
+    if (!m_running) {
+        return;
+    }
+
     if (!m_glSpectrum && !m_wsSpectrum.socketOpened()) {
         return;
     }
@@ -178,7 +182,9 @@ void SpectrumVis::feed(const ComplexVector::const_iterator& cbegin, const Comple
             std::copy(begin, begin + samplesNeeded, m_fftBuffer.begin() + m_fftBufferFill);
             begin += samplesNeeded;
 
-            performFFT(positiveOnly);
+            if (fftPeriodElapsed()) {
+                performFFT(positiveOnly);
+            }
 
 			// advance buffer respecting the fft overlap factor
 			// undefined behavior if the memory regions overlap, valid code for 50% overlap
@@ -232,7 +238,9 @@ void SpectrumVis::feed(const SampleVector::const_iterator& cbegin, const SampleV
 				*it++ = Complex(begin->real() / m_scalef, begin->imag() / m_scalef);
 			}
 
-            performFFT(positiveOnly);
+            if (fftPeriodElapsed()) {
+                performFFT(positiveOnly);
+            }
 
 			// advance buffer respecting the fft overlap factor
 			// undefined behavior if the memory regions overlap, valid code for 50% overlap
@@ -308,6 +316,27 @@ void SpectrumVis::mathDB(std::vector<Real> &spectrum)
             spectrum[i] = abs(spectrum[i] - m_mathMemory[i]);
         }
     }
+}
+
+bool SpectrumVis::fftPeriodElapsed()
+{
+    const int periodMs = m_settings.m_fpsPeriodMs;
+
+    if (periodMs <= 0) {
+        return true; // no limit configured
+    }
+
+    if (!m_fftThrottleTimer.isValid()) {
+        m_fftThrottleTimer.start();
+        return true; // first window is computed immediately
+    }
+
+    if (m_fftThrottleTimer.elapsed() < periodMs) {
+        return false;
+    }
+
+    m_fftThrottleTimer.restart();
+    return true;
 }
 
 void SpectrumVis::performFFT(bool positiveOnly)

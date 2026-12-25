@@ -19,6 +19,8 @@
 // along with this program. If not, see <http://www.gnu.org/licenses/>.          //
 ///////////////////////////////////////////////////////////////////////////////////
 
+#include <algorithm>
+
 #include <QDebug>
 #include <QMutexLocker>
 #include <QNetworkReply>
@@ -38,6 +40,15 @@
 #include "plutosdrinputthread.h"
 
 #define PLUTOSDR_BLOCKSIZE_SAMPLES (16*1024) //complex samples per buffer (must be multiple of 64)
+#define PLUTOSDR_MIN_FIFO_SAMPLES (256*1024) //!< lower bound for the sample FIFO (24-bit Sample = 2 MB)
+#define PLUTOSDR_MAX_FIFO_SAMPLES (2000000)  //!< upper bound (24-bit Sample = 16 MB)
+
+static unsigned int plutoSdrFifoSize(unsigned int sampleRate)
+{
+    const unsigned int policy = SampleSinkFifo::getSizePolicy(sampleRate);
+    return std::max(static_cast<unsigned int>(PLUTOSDR_MIN_FIFO_SAMPLES),
+                    std::min(policy, static_cast<unsigned int>(PLUTOSDR_MAX_FIFO_SAMPLES)));
+}
 
 MESSAGE_CLASS_DEFINITION(PlutoSDRInput::MsgConfigurePlutoSDR, Message)
 MESSAGE_CLASS_DEFINITION(PlutoSDRInput::MsgStartStop, Message)
@@ -331,14 +342,17 @@ bool PlutoSDRInput::handleMessage(const Message& message)
 
 bool PlutoSDRInput::openDevice()
 {
-    if (!m_sampleFifo.setSize(PLUTOSDR_BLOCKSIZE_SAMPLES))
+    const unsigned int fifoSize = plutoSdrFifoSize(static_cast<unsigned int>(m_settings.m_devSampleRate));
+
+    if (!m_sampleFifo.setSize(fifoSize))
     {
-        qCritical("PlutoSDRInput::openDevice: could not allocate SampleFifo");
+        qCritical("PlutoSDRInput::openDevice: could not allocate SampleFifo of %u samples", fifoSize);
         return false;
     }
     else
     {
-        qDebug("PlutoSDRInput::openDevice: allocated SampleFifo");
+        qDebug("PlutoSDRInput::openDevice: allocated SampleFifo of %u samples (%u bytes)",
+               fifoSize, fifoSize * static_cast<unsigned int>(sizeof(Sample)));
     }
 
     // look for Tx buddy and get reference to common parameters
@@ -698,6 +712,21 @@ bool PlutoSDRInput::applySettings(const PlutoSDRInputSettings& settings, const Q
         m_settings = settings;
     } else {
         m_settings.applySettings(settingsKeys, settings);
+    }
+
+    if (settingsKeys.contains("devSampleRate") || force)
+    {
+        const unsigned int fifoSize = plutoSdrFifoSize(static_cast<unsigned int>(m_settings.m_devSampleRate));
+
+        if (m_sampleFifo.size() != fifoSize)
+        {
+            if (!m_sampleFifo.setSize(fifoSize)) {
+                qCritical("PlutoSDRInput::applySettings: could not resize SampleFifo to %u samples", fifoSize);
+            } else {
+                qDebug("PlutoSDRInput::applySettings: resized SampleFifo to %u samples (%u bytes)",
+                       fifoSize, fifoSize * static_cast<unsigned int>(sizeof(Sample)));
+            }
+        }
     }
 
     if (suspendAllOtherThreads)
