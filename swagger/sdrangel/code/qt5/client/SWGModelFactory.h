@@ -288,6 +288,10 @@
 #include "SWGMCPServerActions.h"
 #include "SWGMCPServerReport.h"
 #include "SWGMCPServerSettings.h"
+#include "SWGMIDIControllerEvent.h"
+#include "SWGMIDIControllerMapping.h"
+#include "SWGMIDIControllerReport.h"
+#include "SWGMIDIControllerSettings.h"
 #include "SWGMapActions.h"
 #include "SWGMapAircraftState.h"
 #include "SWGMapAnimation.h"
@@ -1877,6 +1881,26 @@ namespace SWGSDRangel {
     }
     if(QString("SWGMCPServerSettings").compare(type) == 0) {
       SWGMCPServerSettings *obj = new SWGMCPServerSettings();
+      obj->init();
+      return obj;
+    }
+    if(QString("SWGMIDIControllerEvent").compare(type) == 0) {
+      SWGMIDIControllerEvent *obj = new SWGMIDIControllerEvent();
+      obj->init();
+      return obj;
+    }
+    if(QString("SWGMIDIControllerMapping").compare(type) == 0) {
+      SWGMIDIControllerMapping *obj = new SWGMIDIControllerMapping();
+      obj->init();
+      return obj;
+    }
+    if(QString("SWGMIDIControllerReport").compare(type) == 0) {
+      SWGMIDIControllerReport *obj = new SWGMIDIControllerReport();
+      obj->init();
+      return obj;
+    }
+    if(QString("SWGMIDIControllerSettings").compare(type) == 0) {
+      SWGMIDIControllerSettings *obj = new SWGMIDIControllerSettings();
       obj->init();
       return obj;
     }

@@ -5974,6 +5974,13 @@ bool WebAPIRequestMapper::getFeatureSettings(
             featureSettings->setMcpServerSettings(new SWGSDRangel::SWGMCPServerSettings());
             featureSettings->getMcpServerSettings()->fromJsonObject(settingsJsonObject);
         }
+        else if (featureSettingsKey == "MIDIControllerSettings")
+        {
+            // init(): the list of mappings has to exist before it is read
+            featureSettings->setMidiControllerSettings(new SWGSDRangel::SWGMIDIControllerSettings());
+            featureSettings->getMidiControllerSettings()->init();
+            featureSettings->getMidiControllerSettings()->fromJsonObject(settingsJsonObject);
+        }
         else if (featureSettingsKey == "VORLocalizerSettings")
         {
             featureSettings->setVorLocalizerSettings(new SWGSDRangel::SWGVORLocalizerSettings());
@@ -6387,6 +6394,7 @@ void WebAPIRequestMapper::resetFeatureSettings(SWGSDRangel::SWGFeatureSettings& 
     featureSettings.setRadiosondeSettings(nullptr);
     featureSettings.setRigCtlServerSettings(nullptr);
     featureSettings.setMcpServerSettings(nullptr);
+    featureSettings.setMidiControllerSettings(nullptr);
 }
 
 void WebAPIRequestMapper::resetFeatureReport(SWGSDRangel::SWGFeatureReport& featureReport)
@@ -6402,6 +6410,7 @@ void WebAPIRequestMapper::resetFeatureReport(SWGSDRangel::SWGFeatureReport& feat
     featureReport.setPerTesterReport(nullptr);
     featureReport.setRigCtlServerReport(nullptr);
     featureReport.setMcpServerReport(nullptr);
+    featureReport.setMidiControllerReport(nullptr);
     featureReport.setMapReport(nullptr);
     featureReport.setSatelliteTrackerReport(nullptr);
     featureReport.setSimplePttReport(nullptr);
